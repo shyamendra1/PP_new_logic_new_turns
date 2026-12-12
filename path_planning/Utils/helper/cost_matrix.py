@@ -10,7 +10,7 @@ class TurnCostGraph:
         tracks,
         turning_radius,
         implement_width,
-        penalty=1e5
+        penalty=math.inf
     ):
         self.tracks = tracks
         self.turning_radius = turning_radius
@@ -103,7 +103,7 @@ class TurnCostGraph:
                     self.add_edge(
                         i,
                         j,
-                        float(self.penalty)
+                        self.penalty
                     )
                     continue
 

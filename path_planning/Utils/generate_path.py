@@ -127,7 +127,7 @@ class Path_plan:
             tracks,
             turning_radius,
             Application_width,
-            penalty=1e5
+            penalty=math.inf
         )
 
         cost_matrix.build_graph()
@@ -159,7 +159,11 @@ class Path_plan:
             tractor_wheelbase
         )
 
+        path_length = sum(Geodesy.distancebet(a, b)
+            for a, b in zip(final_track, final_track[1:]))
+
         area_field = Geodesy.area_of(polygon) / 4047
+        print(f'Path length = {path_length:.2f} m')
         print(f'No. of tracks: {len(tracks)}')
         print(f'Area = {area_field:.3f} acre')
         print(f'No. of path points (including turns): {len(final_track)}')

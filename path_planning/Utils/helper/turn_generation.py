@@ -230,6 +230,8 @@ class GenerateTurn:
                 oriented_tracks.append([start, end])
             else:
                 oriented_tracks.append([end, start])
+            
+        #print(oriented_tracks)
 
         final_track = []
 
@@ -269,6 +271,7 @@ class GenerateTurn:
                     f"{i} and {i + 1}: {exc}"
                 )
 
+        #print(final_track)
         flat_track = []
 
         for segment in final_track:
