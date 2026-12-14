@@ -219,6 +219,10 @@ def path():
     end_time = time.perf_counter()
     execution_time = end_time-start_time
     print(f"Execution time = {execution_time:.4f} sec")
+<<<<<<< HEAD
+    print('=================================')
+=======
+>>>>>>> 14ff5601b366077f17021d37931731cc3c803757
 
     return jsonify({"track":tp ,"head":head})
   

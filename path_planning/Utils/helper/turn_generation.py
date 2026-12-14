@@ -7,6 +7,8 @@ class GenerateTurn:
     def __init__(self):
         self.geo = Geodesy() 
 
+<<<<<<< HEAD
+=======
     @staticmethod
     def arange_tracks(tracks, m):
         if not tracks:
@@ -21,6 +23,7 @@ class GenerateTurn:
 
         return chunks
 
+>>>>>>> 14ff5601b366077f17021d37931731cc3c803757
     def flatturn(
         self,
         gcp_1,
@@ -141,6 +144,8 @@ class GenerateTurn:
             return None
         return [list(track[0]), list(track[-1])]
 
+<<<<<<< HEAD
+=======
     def arrange(self, tracks, application_width, turning_radius,
                 tractor_wheelbase):
         
@@ -198,6 +203,7 @@ class GenerateTurn:
 
         return arranged
 
+>>>>>>> 14ff5601b366077f17021d37931731cc3c803757
     def generate_turns(
         self,
         tracks,
@@ -205,6 +211,10 @@ class GenerateTurn:
         turning_radius,
         tractor_wheelbase
     ):
+<<<<<<< HEAD
+        # Track order and direction are supplied by ClarkWright.optimize().
+        oriented_tracks = [self._track_endpoints(track) for track in tracks]
+=======
         """
         Arrange tracks, orient them in a snake pattern, and generate
         turns between the exit of one track and the entry of the next.
@@ -232,6 +242,7 @@ class GenerateTurn:
                 oriented_tracks.append([end, start])
             
         #print(oriented_tracks)
+>>>>>>> 14ff5601b366077f17021d37931731cc3c803757
 
         final_track = []
 
