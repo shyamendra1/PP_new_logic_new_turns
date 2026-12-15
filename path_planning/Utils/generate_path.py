@@ -6,10 +6,7 @@ from Utils.helper.headland import Headland
 from Utils.helper.generate_tracks import GenerateTracks
 from Utils.helper.turn_generation import GenerateTurn
 from Utils.helper.cost_matrix import TurnCostGraph
-<<<<<<< HEAD
 from Utils.helper.clark_wright import ClarkWright
-=======
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
 
 class Path_plan:
     def __init__(self, gcp, save_path, Application_width,turning_radius,tractor_wheelbase, field_name):
@@ -135,17 +132,11 @@ class Path_plan:
         )
 
         cost_matrix.build_graph()
-<<<<<<< HEAD
         matrix = cost_matrix.get_cost_matrix()
 
         oriented_tracks = ClarkWright(matrix, tracks, start_node=1, time_limit=300).optimize()
 
         #print("Tracks:", oriented_tracks)
-=======
-        csv = cost_matrix.save_csv()
-
-        #print("Tracks:", tracks)
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
         h_gcpp = []
 
         if len(best_headland_polygon) > 1:
@@ -159,21 +150,11 @@ class Path_plan:
 
                 h_gcpp.append([p1, p2])
 
-<<<<<<< HEAD
         #print(f"Selected heading: {best_heading}")
 
         #track with turns
         final_track = self.turns.generate_turns(
             oriented_tracks,
-=======
-        print(
-            f"Selected heading: {best_heading}"
-        )
-
-        #track with turns
-        final_track = self.turns.generate_turns(
-            tracks,
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
             Application_width,
             turning_radius,
             tractor_wheelbase
@@ -186,11 +167,7 @@ class Path_plan:
         print(f'Path length = {path_length:.2f} m')
         print(f'No. of tracks: {len(tracks)}')
         print(f'Area = {area_field:.3f} acre')
-<<<<<<< HEAD
         #print(f'No. of path points (including turns): {len(final_track)}')
-=======
-        print(f'No. of path points (including turns): {len(final_track)}')
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
 
         return (
             final_track,
