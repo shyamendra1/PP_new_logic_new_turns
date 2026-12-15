@@ -39,12 +39,8 @@ class TurnCostGraph:
 
     def add_edge(self, source, target, weight):
         self.graph[source][target] = weight
-<<<<<<< HEAD
         # Directed cost: reverse turns can have a different geometry.
         #self.graph[target][source] = weight
-=======
-        self.graph[target][source] = weight
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
 
 
     def calculate_turn_cost(self, i, j):

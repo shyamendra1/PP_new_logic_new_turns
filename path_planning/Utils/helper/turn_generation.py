@@ -7,23 +7,6 @@ class GenerateTurn:
     def __init__(self):
         self.geo = Geodesy() 
 
-<<<<<<< HEAD
-=======
-    @staticmethod
-    def arange_tracks(tracks, m):
-        if not tracks:
-            return []
-
-        m = max(1, int(m))
-        chunks = [tracks[i:i + m] for i in range(0, len(tracks), m)]
-
-        if len(chunks) > 1 and len(chunks[-1]) < m:
-            chunks[-2].extend(chunks[-1])
-            chunks.pop()
-
-        return chunks
-
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
     def flatturn(
         self,
         gcp_1,
@@ -144,66 +127,6 @@ class GenerateTurn:
             return None
         return [list(track[0]), list(track[-1])]
 
-<<<<<<< HEAD
-=======
-    def arrange(self, tracks, application_width, turning_radius,
-                tractor_wheelbase):
-        
-        normalized = [
-            self._track_endpoints(track)
-            for track in tracks
-        ]
-        normalized = [track for track in normalized if track is not None]
-
-        if not normalized:
-            return []
-
-        reference_bearing = self.geo.angle(
-            normalized[0][0], normalized[0][1]
-        )[0]
-
-        for track in normalized:
-            bearing = self.geo.angle(track[0], track[1])[0]
-            difference = (bearing - reference_bearing + 180) % 360 - 180
-            if abs(difference) > 90:
-                track.reverse()
-
-        number_of_skips = (
-            int(
-                (2 * turning_radius + tractor_wheelbase)
-                / application_width
-            ) + 1
-        )
-
-        skip_factor = max(1, number_of_skips * 2 - 1)
-
-        result = self.arange_tracks(
-            normalized,
-            skip_factor
-        )
-
-        arranged = []
-
-        for count, group in enumerate(result):
-            if len(group) % 2 == 0:
-                k = len(group) // 2
-            else:
-                k = len(group) // 2 + 1
-
-            for j in range(k):
-                first = group[j]
-
-                second_index = j + k
-                if second_index >= len(group):
-                    arranged.append(first)
-                    continue
-
-                arranged.append(first)
-                arranged.append(group[second_index])
-
-        return arranged
-
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
     def generate_turns(
         self,
         tracks,
@@ -211,38 +134,8 @@ class GenerateTurn:
         turning_radius,
         tractor_wheelbase
     ):
-<<<<<<< HEAD
         # Track order and direction are supplied by ClarkWright.optimize().
         oriented_tracks = [self._track_endpoints(track) for track in tracks]
-=======
-        """
-        Arrange tracks, orient them in a snake pattern, and generate
-        turns between the exit of one track and the entry of the next.
-        """
-
-        arranged = self.arrange(
-            tracks,
-            application_width,
-            turning_radius,
-            tractor_wheelbase
-        )
-
-        if not arranged:
-            return []
-
-        # First orient every track according to the required driving direction.
-        oriented_tracks = []
-
-        for i, track in enumerate(arranged):
-            start, end = track
-
-            if i % 2 == 0:
-                oriented_tracks.append([start, end])
-            else:
-                oriented_tracks.append([end, start])
-            
-        #print(oriented_tracks)
->>>>>>> 14ff5601b366077f17021d37931731cc3c803757
 
         final_track = []
 
