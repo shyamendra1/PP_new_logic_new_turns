@@ -133,6 +133,7 @@ class Path_plan:
 
         cost_matrix.build_graph()
         matrix = cost_matrix.get_cost_matrix()
+        #cost_matrix.save_csv()
 
         oriented_tracks = ClarkWright(matrix, tracks, start_node=1, time_limit=300).optimize()
 

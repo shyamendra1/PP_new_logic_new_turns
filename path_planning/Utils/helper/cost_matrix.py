@@ -10,7 +10,8 @@ class TurnCostGraph:
         tracks,
         turning_radius,
         implement_width,
-        penalty=math.inf
+        penalty=math.inf,
+        bulb_angle_degrees=45
     ):
         self.tracks = tracks
         self.turning_radius = turning_radius
@@ -21,11 +22,11 @@ class TurnCostGraph:
             math.ceil((4 * turning_radius) / implement_width) - 1
         )
         self.penalty = penalty
+        self.bulb_angle_degrees = bulb_angle_degrees
         self.generator = GenerateTurn()
         self.endpoints = []
 
         for track in tracks:
-
             self.endpoints.extend(
                 (track[0], track[1])
             )
@@ -40,81 +41,55 @@ class TurnCostGraph:
     def add_edge(self, source, target, weight):
         self.graph[source][target] = weight
         # Directed cost: reverse turns can have a different geometry.
-        #self.graph[target][source] = weight
 
 
     def calculate_turn_cost(self, i, j):
-
         source_track = i // 2
-
         src_start = self.endpoints[
             2 * source_track + (1 if i % 2 == 0 else 0)
         ]
 
         src_exit = self.endpoints[i]
-
         target = self.endpoints[j]
-
-        bearing = Geodesy.angle(
-            src_start,
-            src_exit
-        )[0]
+        bearing = Geodesy.angle(src_start, src_exit)[0]
 
         path, length = self.generator.flatturn(
-            src_exit,
-            target,
-            self.turning_radius,
-            1,
-            bearing,
+            src_exit, target, self.turning_radius, 1, bearing,
             return_length=True
         )
+        return length
 
-        if path is None or len(path) < 2:
-            return math.inf
-
-        if math.isfinite(length):
-            return length
-
-        return math.inf
-
+    def bulb_turn_cost(self, i, j):
+        w = abs(i // 2 - j // 2) * self.implement_width
+        r = self.turning_radius
+        tan_sq = math.tan(math.radians(self.bulb_angle_degrees)) ** 2
+        argument = w / (2 * r) + ((w * w * (tan_sq)) / (8 * r * r * tan_sq)) - (1/2)
+        argument = max(-1.0, min(1.0, argument))
+        length = r * (math.pi + 2 * math.acos(argument))
+        return length
 
     def build_graph(self):
-
         for i in range(self.n):
-
             source_track = i // 2
-
             for j in range(self.n):
-
                 target_track = j // 2
-
                 #Same node or same track
                 if i == j or source_track == target_track:
-
                     self.add_edge(i, j, 0.0)
                     continue
-
-                #Minimum skipped tracks
-                if abs(source_track - target_track) <= self.min_skipped_tracks:
-                    continue
-
                 #Different endpoint
                 if (i % 2) != (j % 2):
-
-                    self.add_edge(
-                        i,
-                        j,
-                        self.penalty
-                    )
+                    self.add_edge(i,j,self.penalty)
                     continue
-
-                #Calculate turn distance
-                cost = self.calculate_turn_cost(i, j)
-                cost = round(float(cost), 2)
-
-                if math.isfinite(cost):
-                    self.add_edge(i, j, cost)
-
+                #Minimum skipped tracks
+                if abs(source_track - target_track) <= self.min_skipped_tracks:
+                    cost = self.bulb_turn_cost(i, j)
+                    cost = round(float(cost), 2)
+                else:
+                    #Calculate turn distance
+                    cost = self.calculate_turn_cost(i, j)
+                    cost = round(float(cost), 2)
+                self.add_edge(i, j, cost)
         return self.graph
 
     def get_cost_matrix(self):
@@ -125,34 +100,14 @@ class TurnCostGraph:
                 costs[source][target] = weight
         return costs
 
-    def save_csv(
-        self,
-        filename="turn_cost_matrix.csv"
-    ):
+    def save_csv(self, filename='turn_cost_matrix.csv'):
         costs = self.get_cost_matrix()
-
-        with open(
-            filename,
-            mode="w",
-            newline=""
-        ) as file:
-
+        with open(filename, mode='w', newline='') as file:
             writer = csv.writer(file)
-
-            writer.writerow(
-                [""] + list(range(1, self.n + 1))
-            )
-
+            writer.writerow([''] + list(range(1, self.n + 1)))
             for i, row in enumerate(costs, start=1):
                 writer.writerow([
-                    i,
-                    *[
-                        "inf" if math.isinf(value)
-                        else value
-                        for value in row
-                    ]
+                    i, *['inf' if math.isinf(value) else value for value in row]
                 ])
-
-        print(f"Cost matrix saved to: {filename}")
-
+        print(f'Cost matrix saved to: {filename}')
         return costs
