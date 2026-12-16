@@ -1,6 +1,7 @@
 from .geodesy import Geodesy
+import numpy as np
 
-from math import atan2, radians, cos, sin, asin, sqrt , degrees, acos, pi, tan
+from math import atan2, radians, cos, sin, asin, sqrt , degrees, acos, pi, tan, ceil
 
 class GenerateTurn:
 
@@ -127,6 +128,90 @@ class GenerateTurn:
             return None
         return [list(track[0]), list(track[-1])]
 
+
+    def bulb_turn(self, gcp_1, gcp_2, turning_radius,
+                  track_bearing=None, return_length=False):
+        turn = []
+        bear, coef = self.geo.angle(gcp_1, gcp_2)
+        w = self.geo.distancebet(gcp_1, gcp_2)
+        dist = turning_radius
+        q = (2 * dist + w) / (4 * dist)
+
+        try:
+            al = acos(q)
+            alpha = degrees(al)
+            new_center, new_center2 = self.center_circle(gcp_1, gcp_2, bear, dist)
+            centerofcircle = self.arcfirst(new_center, bear + alpha, dist * 2)
+
+            a = np.linspace(0, alpha, 2)[1:]
+            for angle in a:
+                newgcp = self.arcfirst(new_center, bear + angle, dist)
+                turn.append(newgcp[-1])
+
+            angle1 = bear - alpha
+            angle3 = 180 + (alpha + bear)
+            h = np.linspace(angle1, angle3,10)
+            h = [h[1], h[3]]
+            for angle in reversed(h):
+                circle = self.arcfirst(centerofcircle, angle, dist)
+                turn.append(circle[-1])
+
+            for angle in reversed(a):
+                newgcp2 = self.arcfirst(new_center2, bear + (180 - angle), dist)
+                turn.append(newgcp2[-1])
+
+            length = dist * (pi + 4 * al)
+        except:
+            pass
+        return (turn, length) if return_length else turn
+
+    def center_circle(self,gcp_1, gcp_2, beta, radius):
+        plot_pt=[]
+        plot_pt2=[]
+        center=[]
+        center1=[]
+        dist=radius
+        
+        if beta>=0:
+            final_bearing = (beta+180)
+            beta1=beta
+        else:
+            mid_angle=360+beta
+            final_bearing = mid_angle+180
+            beta1=360+beta
+            
+        earth_radius = 6378100
+
+        angular_dist = dist/earth_radius
+        
+        new_lat = degrees(asin(sin(radians(gcp_1[0])) * cos(angular_dist) + cos(radians(gcp_1[0]))*sin(angular_dist)*cos(radians(final_bearing))))
+        new_long = gcp_1[1] + degrees(atan2(sin(radians(final_bearing))*sin(angular_dist)*cos(radians(gcp_1[0])),cos(angular_dist)-sin(radians(gcp_1[0]))*sin(radians(new_lat))))
+       
+        plot_pt.append([new_lat, new_long])
+
+     
+        
+        new_lat2 = degrees(asin(sin(radians(gcp_2[0])) * cos(angular_dist) + cos(radians(gcp_2[0]))*sin(angular_dist)*cos(radians(beta1))))
+        new_long2 = gcp_2[1] + degrees(atan2(sin(radians(beta1))*sin(angular_dist)*cos(radians(gcp_2[0])),cos(angular_dist)-sin(radians(gcp_2[0]))*sin(radians(new_lat2))))
+        
+        plot_pt2.append([new_lat2, new_long2])
+        
+        
+        return plot_pt, plot_pt2
+        
+    def arcfirst(self,new_center, final_bearing, radius):
+        plot_pt=[]
+        dist=radius
+        
+        earth_radius=6378100
+        angular_dist=dist/earth_radius
+        
+        A_lat=degrees(asin(sin(radians(new_center[0][0])) * cos(angular_dist) + cos(radians(new_center[0][0]))*sin(angular_dist)*cos(radians(final_bearing))))    
+        A_long= new_center[0][1] + degrees(atan2(sin(radians(final_bearing))*sin(angular_dist)*cos(radians(new_center[0][0])),cos(angular_dist)-sin(radians(new_center[0][0]))*sin(radians(A_lat))))
+        plot_pt.append([A_lat,A_long])
+        
+        return plot_pt
+
     def generate_turns(
         self,
         tracks,
@@ -134,7 +219,7 @@ class GenerateTurn:
         turning_radius,
         tractor_wheelbase
     ):
-        # Track order and direction are supplied by ClarkWright.optimize().
+
         oriented_tracks = [self._track_endpoints(track) for track in tracks]
 
         final_track = []
@@ -151,24 +236,28 @@ class GenerateTurn:
             next_track = oriented_tracks[i + 1]
             next_entry = next_track[0]
 
-            # Use the actual tractor travel direction.
             current_travel_bearing = self.geo.angle(
                 current_entry,
                 current_exit
             )[0]
 
             try:
-                turn = self.flatturn(
-                    current_exit,
-                    next_entry,
-                    turning_radius,
-                    1,
-                    current_travel_bearing
-                )
 
+                w = self.geo.distancebet(current_exit, next_entry)
+                R = turning_radius
+
+                if w <= 2 * R:
+                    turn = self.bulb_turn(
+                        current_exit, next_entry, R, current_travel_bearing
+                    )
+                elif w >= 4 * R:
+                    turn = self.flatturn(
+                        current_exit, next_entry, R, 1, current_travel_bearing
+                    )
+                else:
+                    raise ValueError()
                 if turn:
                     final_track.append(turn[1:])
-
             except Exception as exc:
                 print(
                     f"Turn generation failed between tracks "
@@ -185,3 +274,4 @@ class GenerateTurn:
             flat_track.extend(segment)
 
         return flat_track
+ 

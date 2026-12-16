@@ -60,12 +60,15 @@ class TurnCostGraph:
         return length
 
     def bulb_turn_cost(self, i, j):
-        w = abs(i // 2 - j // 2) * self.implement_width
-        r = self.turning_radius
-        tan_sq = math.tan(math.radians(self.bulb_angle_degrees)) ** 2
-        argument = w / (2 * r) + ((w * w * (tan_sq)) / (8 * r * r * tan_sq)) - (1/2)
-        argument = max(-1.0, min(1.0, argument))
-        length = r * (math.pi + 2 * math.acos(argument))
+        source_track = i // 2
+        src_start = self.endpoints[2 * source_track + (1 if i % 2 == 0 else 0)]
+        src_exit = self.endpoints[i]
+        target = self.endpoints[j]
+        bearing = Geodesy.angle(src_start, src_exit)[0]
+        _, length = self.generator.bulb_turn(
+            src_exit, target, self.turning_radius,
+            track_bearing=bearing, return_length=True
+        )
         return length
 
     def build_graph(self):
@@ -81,14 +84,18 @@ class TurnCostGraph:
                 if (i % 2) != (j % 2):
                     self.add_edge(i,j,self.penalty)
                     continue
-                #Minimum skipped tracks
-                if abs(source_track - target_track) <= self.min_skipped_tracks:
-                    cost = self.bulb_turn_cost(i, j)
-                    cost = round(float(cost), 2)
-                else:
-                    #Calculate turn distance
-                    cost = self.calculate_turn_cost(i, j)
-                    cost = round(float(cost), 2)
+                # Use the same feasibility constraints as generate_turns().
+                w = Geodesy.distancebet(self.endpoints[i], self.endpoints[j])
+                R = self.turning_radius
+                try:
+                    if w <= 2 * R:
+                        cost = self.bulb_turn_cost(i, j)
+                    elif w >= 4 * R:
+                        cost = self.calculate_turn_cost(i, j)
+                    else:
+                        cost = self.penalty
+                except (ValueError, ArithmeticError):
+                    cost = self.penalty
                 self.add_edge(i, j, cost)
         return self.graph
 
